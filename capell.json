@@ -52,10 +52,7 @@
         {
             "type": "admin-resource",
             "class": "Capell\\ExtensionCookbook\\Manifest\\Admin\\ReferenceEntryResourceContribution",
-            "keys": [
-                "resource:Developer:default",
-                "resource:ReferenceEntry:default"
-            ]
+            "keys": ["resource:Developer:default"]
         },
         {
             "type": "admin-action-extender",

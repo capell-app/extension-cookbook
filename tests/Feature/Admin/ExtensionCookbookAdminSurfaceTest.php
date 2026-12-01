@@ -34,6 +34,7 @@ use Capell\ExtensionCookbook\Manifest\Admin\ReferenceEntryResourceContribution;
 use Capell\ExtensionCookbook\Models\ReferenceEntry;
 use Capell\ExtensionCookbook\Policies\ReferenceEntryPolicy;
 use Capell\ExtensionCookbook\Support\Admin\ExtensionCookbookCoverageCatalogue;
+use Filament\FilamentServiceProvider;
 use Filament\Support\SupportServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -298,6 +299,8 @@ it('scopes reference entries, aggregate stats, workflow attention and policy che
     app()->register(LivewireServiceProvider::class);
     app()->register(SupportServiceProvider::class);
     app()->register(WidgetsServiceProvider::class);
+    // Filament 5.12's Resource::getEloquentQuery() asks the Filament manager for the current panel.
+    app()->register(FilamentServiceProvider::class);
 
     $widget = Livewire::withoutLazyLoading()->test(ExtensionCookbookOverviewStat::class);
 

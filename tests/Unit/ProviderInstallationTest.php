@@ -11,12 +11,12 @@ use Capell\Core\Support\Extensions\ExtensionContributionReceiptRegistry;
 use Capell\ExtensionCookbook\Filament\Resources\ReferenceEntries\ReferenceEntryResource;
 use Capell\ExtensionCookbook\Jobs\AuditExtensionCookbookHealthJob;
 use Capell\ExtensionCookbook\Providers\ExtensionCookbookServiceProvider;
+use Capell\Tests\Support\Filament\RegisteredPanel;
 use Capell\Tests\Support\InstalledRuntimeParity;
 use Capell\Tests\Support\InstalledRuntimeReceiptWitness;
 use Capell\Tests\Support\InstalledRuntimeState;
 use Capell\Tests\Support\InstalledRuntimeTestCase;
 use Capell\Tests\Support\PackageInstallationSurfaceSnapshot;
-use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Config\Repository;
@@ -32,7 +32,7 @@ use PHPUnit\Framework\Assert;
 it('registers reference entries before fresh installed panel construction', function (): void {
     InstalledRuntimeState::run(static function (): void {
         $app = InstalledRuntimeTestCase::boot(InstalledRuntimeParity::manifest('extension-cookbook'), true, sourceRoot: dirname(__DIR__, 2));
-        $panel = Filament::getPanel('admin');
+        $panel = RegisteredPanel::get('admin');
         $resources = array_values(array_filter(
             $panel->getResources(),
             static fn (string $resource): bool => $resource === ReferenceEntryResource::class,
