@@ -41,6 +41,7 @@
     "contributes": [
         {
             "type": "admin-page",
+            "label": "Capell Extension Cookbook",
             "class": "Capell\\ExtensionCookbook\\Manifest\\Admin\\ExtensionCookbookAdminPageContribution",
             "pageClass": "Capell\\ExtensionCookbook\\Filament\\Pages\\ExtensionCookbookPage",
             "keys": [
@@ -51,6 +52,7 @@
         },
         {
             "type": "admin-resource",
+            "label": "Reference entries",
             "class": "Capell\\ExtensionCookbook\\Manifest\\Admin\\ReferenceEntryResourceContribution",
             "keys": ["resource:Developer:default"]
         },
@@ -169,7 +171,8 @@
         {
             "type": "scheduled-job",
             "class": "Capell\\ExtensionCookbook\\Manifest\\Frontend\\ExtensionCookbookScheduledJobContribution",
-            "schedule": "daily"
+            "name": "Audit extension cookbook health",
+            "frequency": "daily"
         },
         {
             "type": "console-command",
@@ -204,6 +207,9 @@
     ],
     "contributionTraceability": {
         "deferredContributions": []
+    },
+    "uninstall": {
+        "dataBehaviour": "keeps"
     },
     "database": {
         "migrations": true,

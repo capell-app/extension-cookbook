@@ -110,7 +110,7 @@ Capell Extension Cookbook is an **Available** Capell package in the **Capell Ess
 
 ### Scheduled commands
 
-- `Capell\ExtensionCookbook\Manifest\Frontend\ExtensionCookbookScheduledJobContribution (manifest declared)`
+- `Capell\ExtensionCookbook\Manifest\Frontend\ExtensionCookbookScheduledJobContribution (daily; manifest declared)`
 
 ### Console command classes
 

@@ -12,7 +12,7 @@ A sample widget shows a title and a summary as a card, and a small health check 
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/extension-cookbook).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.79`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0`, `filament/forms ^5.12.1`, `filament/filament ^5.12.1`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`, `spatie/laravel-settings ^3.0`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.87`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0`, `filament/forms ^5.12.1`, `filament/filament ^5.12.1`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`, `spatie/laravel-settings ^3.0`.
 - **Install:** `composer require capell-app/extension-cookbook:@beta`.
 
 ## Quick Start
@@ -34,10 +34,10 @@ The [contribution map](docs/contribution-map.md) traces each demonstrated seam t
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.79`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.83`, `capell-app/core ^1.0.87`, `capell-app/frontend ^1.0.79`, `capell-app/layout-builder ^1.0`.
 - Run migrations before opening package resources or public routes.
 - Review middleware, throttling, signatures, and public-output safety in `routes/web.php` before exposing routes.
-- Keep the host Laravel scheduler running so package-registered schedules can execute: `Capell\ExtensionCookbook\Manifest\Frontend\ExtensionCookbookScheduledJobContribution (manifest declared)`.
+- Keep the host Laravel scheduler running so package-registered schedules can execute: `Capell\ExtensionCookbook\Manifest\Frontend\ExtensionCookbookScheduledJobContribution (daily; manifest declared)`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
 - Custom write integrations must preserve invalidation for `extension-cookbook` cache tags.
 
@@ -59,7 +59,7 @@ The [contribution map](docs/contribution-map.md) traces each demonstrated seam t
 - Database changes: package migrations are declared.
 - Config: `config/extension-cookbook.php`.
 - Settings: `Capell\ExtensionCookbook\Settings\ExtensionCookbookSettings`.
-- Queues or schedules: scheduled commands `Capell\ExtensionCookbook\Manifest\Frontend\ExtensionCookbookScheduledJobContribution (manifest declared)`; queue jobs `AuditExtensionCookbookHealthJob`.
+- Queues or schedules: scheduled commands `Capell\ExtensionCookbook\Manifest\Frontend\ExtensionCookbookScheduledJobContribution (daily; manifest declared)`; queue jobs `AuditExtensionCookbookHealthJob`.
 - Cache tags: `extension-cookbook`.
 - Commands: `capell:extension-cookbook-doctor`.
 
