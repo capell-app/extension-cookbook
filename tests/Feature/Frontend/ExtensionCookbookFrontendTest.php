@@ -26,13 +26,13 @@ it('renders the public view from hydrated values without querying or exposing in
 
     expect($queries)->toBe(0)
         ->and($html)->toContain('A public route', 'A typed widget')
-        ->not->toContain('data-showcase', 'wire:', '__capell', 'field_path', 'signed');
+        ->not->toContain('data-showcase')->not->toContain('wire:')->not->toContain('__capell')->not->toContain('field_path')->not->toContain('signed');
 });
 
 it('renders the hook without package selectors or authoring state', function (): void {
     $html = (new ExtensionCookbookRenderHook)->render(new RenderHookContext(RenderHookLocation::BodyEnd->value, null));
 
-    expect($html)->not->toContain('data-showcase', 'wire:', '__capell', 'field_path', 'signed');
+    expect($html)->not->toContain('data-showcase')->not->toContain('wire:')->not->toContain('__capell')->not->toContain('field_path')->not->toContain('signed');
 });
 
 it('declares a named public route owned by the package', function (): void {
@@ -52,25 +52,23 @@ it('serves the real public route without exposing package or authoring internals
     $response->assertSuccessful();
 
     expect($body)->toContain('Extension examples')
-        ->not->toContain(
-            'capell-app/extension-cookbook',
-            'capell-app.extension-cookbook',
-            'capell-extension-cookbook',
-            'extension_cookbook',
-            'Capell\\ExtensionCookbook',
-            'ExtensionCookbook',
-            'ReferenceEntry',
-            'reference_entry',
-            'View:ExtensionCookbook',
-            'Manage:ExtensionCookbook',
-            'site_id',
-            'related_page_id',
-            'blueprint_id',
-            'wire:',
-            '__capell',
-            'field_path',
-            'signed',
-        );
+        ->not->toContain('capell-app/extension-cookbook')
+        ->not->toContain('capell-app.extension-cookbook')
+        ->not->toContain('capell-extension-cookbook')
+        ->not->toContain('extension_cookbook')
+        ->not->toContain('Capell\\ExtensionCookbook')
+        ->not->toContain('ExtensionCookbook')
+        ->not->toContain('ReferenceEntry')
+        ->not->toContain('reference_entry')
+        ->not->toContain('View:ExtensionCookbook')
+        ->not->toContain('Manage:ExtensionCookbook')
+        ->not->toContain('site_id')
+        ->not->toContain('related_page_id')
+        ->not->toContain('blueprint_id')
+        ->not->toContain('wire:')
+        ->not->toContain('__capell')
+        ->not->toContain('field_path')
+        ->not->toContain('signed');
 });
 
 it('contributes the public Blade component through the typed frontend contract', function (): void {
