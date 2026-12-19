@@ -5,11 +5,11 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "ebcd458e0a9ad46f7c93be498066a4c04dc6e896",
+                "commit": "3f6dd018def9e4c4901a7d5936ced47e23750a8b",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "2f0860a0903b579686b6e2292b7a8f85e07f17ef6079460a736681b04d248f64",
                     "Providers/ExtensionCookbookServiceProvider.php": "03887442311bd85790b3ead7b8df870c97dd8b4f1f7b78fdefef8a6f5123dbe6",
-                    "Providers/FrontendServiceProvider.php": "28f0dde07a76fb905250e5b090991e3a2eda87d2c8e69bac840c0a08a22ae049",
+                    "Providers/FrontendServiceProvider.php": "ceda2446bf7c26a157d13b21cd93643e6003435082845d8328862bdc4d560304",
                     "Providers/MigrationMetadataServiceProvider.php": "f8e747932693afe4c03d0942937ce3ad583cffa2e09e1cbb4c32b306359293da"
                 },
                 "configure": null
@@ -64,9 +64,32 @@
                             "tag": null,
                             "type": "configurator"
                         }
+                    ],
+                    [
+                        "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                        {
+                            "class": "Capell\\ExtensionCookbook\\Filament\\Configurators\\ExtensionCookbookSectionConfigurator",
+                            "group": "Sections",
+                            "key": "configurator:Sections:extension-cookbook-note",
+                            "name": "extension-cookbook-note",
+                            "position": null,
+                            "tag": null,
+                            "type": "configurator"
+                        }
                     ]
                 ],
                 "bindings": {
+                    "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider",
+                                "concrete": "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider"
+                            }
+                        ],
+                        "shared": true
+                    },
                     "Capell\\ExtensionCookbook\\Support\\Frontend\\ExtensionCookbookFrontendComponentContributor": {
                         "concrete": [
                             "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
@@ -329,6 +352,14 @@
                         "source"
                     ],
                     [
+                        "section",
+                        "extension-cookbook-note",
+                        "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider",
+                        "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider",
+                        "frontend",
+                        "source"
+                    ],
+                    [
                         "page-variation",
                         "reference-guide",
                         "Capell\\ExtensionCookbook\\Models\\ReferenceGuide",
@@ -375,6 +406,14 @@
                         "Capell\\ExtensionCookbook\\Support\\Frontend\\ExtensionCookbookFrontendComponentContributor",
                         "frontend",
                         "source"
+                    ],
+                    [
+                        "configurator",
+                        "configurator:Sections:extension-cookbook-note",
+                        "Capell\\ExtensionCookbook\\Filament\\Configurators\\ExtensionCookbookSectionConfigurator",
+                        "Capell\\Admin\\Support\\CapellAdminManager",
+                        "admin",
+                        "context"
                     ]
                 ],
                 "receipts": {
@@ -448,6 +487,11 @@
                             "configurator",
                             "configurator:blueprint:extension-cookbook",
                             "Capell\\ExtensionCookbook\\Filament\\Configurators\\ExtensionCookbookConfigurator"
+                        ],
+                        [
+                            "configurator",
+                            "configurator:Sections:extension-cookbook-note",
+                            "Capell\\ExtensionCookbook\\Filament\\Configurators\\ExtensionCookbookSectionConfigurator"
                         ]
                     ],
                     "content-graph-registration": [
@@ -557,6 +601,13 @@
                             "Capell\\ExtensionCookbook\\Filament\\Extenders\\ExtensionCookbookPageSchemaExtender"
                         ]
                     ],
+                    "section": [
+                        [
+                            "section",
+                            "extension-cookbook-note",
+                            "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider"
+                        ]
+                    ],
                     "setting": [
                         [
                             "setting",
@@ -581,6 +632,18 @@
                     "Capell\\Admin\\Support\\AdminSurfaceContributionRegistry": {
                         "contributions": {
                             "configurator": {
+                                "configurator:Sections:extension-cookbook-note": [
+                                    "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                                    {
+                                        "class": "Capell\\ExtensionCookbook\\Filament\\Configurators\\ExtensionCookbookSectionConfigurator",
+                                        "group": "Sections",
+                                        "key": "configurator:Sections:extension-cookbook-note",
+                                        "name": "extension-cookbook-note",
+                                        "position": null,
+                                        "tag": null,
+                                        "type": "configurator"
+                                    }
+                                ],
                                 "configurator:blueprint:extension-cookbook": [
                                     "Capell\\Admin\\Data\\AdminSurfaceContributionData",
                                     {
@@ -667,6 +730,121 @@
                         "pages": {
                             "capell-app/extension-cookbook": [
                                 "Capell\\ExtensionCookbook\\Filament\\Pages\\ExtensionCookbookPage"
+                            ]
+                        }
+                    },
+                    "Capell\\BlockLibrary\\Support\\BlockRegistry": {
+                        "definitions": {
+                            "section.extension-cookbook-note": [
+                                "Capell\\BlockLibrary\\Data\\BlockDefinitionData",
+                                {
+                                    "accessibilityContract": [
+                                        "Capell\\BlockLibrary\\Data\\BlockAccessibilityContractData",
+                                        {
+                                            "contrastPairs": [],
+                                            "keyboardRules": [],
+                                            "mediaRules": [],
+                                            "semanticRules": []
+                                        }
+                                    ],
+                                    "category": "main",
+                                    "compatibility": [
+                                        "Capell\\BlockLibrary\\Data\\BlockCompatibilityData",
+                                        {
+                                            "requiredPackages": [],
+                                            "requiresAccessibleTokenPairs": true,
+                                            "themeKeys": [],
+                                            "unsupportedThemeKeys": []
+                                        }
+                                    ],
+                                    "contentContract": [
+                                        "Capell\\BlockLibrary\\Data\\BlockContentContractData",
+                                        {
+                                            "accessibilityRules": [],
+                                            "allowEmptyCta": true,
+                                            "imageRatios": [],
+                                            "maxItems": null,
+                                            "optionalFields": [],
+                                            "requiredFields": [],
+                                            "requiresCta": false
+                                        }
+                                    ],
+                                    "defaultSettings": [],
+                                    "defaultVariant": [
+                                        "Capell\\BlockLibrary\\Data\\BlockVariantKey",
+                                        []
+                                    ],
+                                    "defaults": [],
+                                    "demoContentProvider": null,
+                                    "deprecated": false,
+                                    "deprecationNote": null,
+                                    "description": "A short reference note that shows how a package supplies a content section.",
+                                    "fixtureProvider": null,
+                                    "key": "section.extension-cookbook-note",
+                                    "label": "Extension Cookbook note",
+                                    "previewView": [
+                                        "Capell\\BlockLibrary\\Data\\AdminPreviewBlockViewReference",
+                                        {
+                                            "view": "capell-extension-cookbook::section.reference-note"
+                                        }
+                                    ],
+                                    "publicView": [
+                                        "Capell\\BlockLibrary\\Data\\PublicBlockViewReference",
+                                        {
+                                            "view": "capell-extension-cookbook::section.reference-note"
+                                        }
+                                    ],
+                                    "renderer": null,
+                                    "replacementKey": null,
+                                    "safeForPublicOutput": true,
+                                    "schemaVersion": 1,
+                                    "screenshots": [],
+                                    "settings": [],
+                                    "sourcePackage": "content-sections",
+                                    "variants": [
+                                        [
+                                            "Capell\\BlockLibrary\\Data\\BlockVariantData",
+                                            {
+                                                "accessibilityRules": [],
+                                                "allowedSettings": [],
+                                                "defaultSettings": [],
+                                                "descriptionKey": null,
+                                                "key": [
+                                                    "Capell\\BlockLibrary\\Data\\BlockVariantKey",
+                                                    []
+                                                ],
+                                                "labelKey": "capell-layout-builder::blocks.variants.default",
+                                                "responsiveFallback": []
+                                            }
+                                        ]
+                                    ],
+                                    "view": "capell-extension-cookbook::section.reference-note"
+                                }
+                            ]
+                        }
+                    },
+                    "Capell\\ContentSections\\Support\\SectionRegistry": {
+                        "configuratorIndex": {
+                            "Capell\\ExtensionCookbook\\Filament\\Configurators\\ExtensionCookbookSectionConfigurator": "extension-cookbook-note",
+                            "extension-cookbook-note": "extension-cookbook-note"
+                        },
+                        "providers": {
+                            "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider": true
+                        },
+                        "widgets": {
+                            "extension-cookbook-note": [
+                                "Capell\\ContentSections\\Data\\SectionDefinitionData",
+                                {
+                                    "component": "capell-extension-cookbook::section.reference-note",
+                                    "configurator": "Capell\\ExtensionCookbook\\Filament\\Configurators\\ExtensionCookbookSectionConfigurator",
+                                    "configuratorType": "Sections",
+                                    "defaults": [],
+                                    "description": "A short reference note that shows how a package supplies a content section.",
+                                    "group": "main",
+                                    "icon": "heroicon-o-book-open",
+                                    "key": "extension-cookbook-note",
+                                    "label": "Extension Cookbook note"
+                                }
                             ]
                         }
                     },
@@ -1088,6 +1266,9 @@
                     "capell-admin:resource-header-actions": [
                         "Capell\\ExtensionCookbook\\Filament\\Extenders\\ExtensionCookbookAdminActionExtender"
                     ],
+                    "capell.content_sections.definition_providers": [
+                        "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider"
+                    ],
                     "capell.frontend.component-contributor": [
                         "Capell\\ExtensionCookbook\\Support\\Frontend\\ExtensionCookbookFrontendComponentContributor"
                     ],
@@ -1098,6 +1279,9 @@
                 "tags": {
                     "capell-admin:resource-header-actions": [
                         "Capell\\ExtensionCookbook\\Filament\\Extenders\\ExtensionCookbookAdminActionExtender"
+                    ],
+                    "capell.content_sections.definition_providers": [
+                        "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider"
                     ],
                     "capell.frontend.component-contributor": [
                         "Capell\\ExtensionCookbook\\Support\\Frontend\\ExtensionCookbookFrontendComponentContributor"
@@ -1723,6 +1907,14 @@
                     "source"
                 ],
                 [
+                    "section",
+                    "extension-cookbook-note",
+                    "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider",
+                    "Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookSectionDefinitionProvider",
+                    "frontend",
+                    "source"
+                ],
+                [
                     "page-variation",
                     "reference-guide",
                     "Capell\\ExtensionCookbook\\Models\\ReferenceGuide",
@@ -1760,6 +1952,14 @@
                     "Capell\\ExtensionCookbook\\Support\\Frontend\\ExtensionCookbookRenderHook",
                     "Capell\\Frontend\\Support\\Render\\FrontendHookRegistrar",
                     null,
+                    "context"
+                ],
+                [
+                    "configurator",
+                    "configurator:Sections:extension-cookbook-note",
+                    "Capell\\ExtensionCookbook\\Filament\\Configurators\\ExtensionCookbookSectionConfigurator",
+                    "Capell\\Admin\\Support\\CapellAdminManager",
+                    "admin",
                     "context"
                 ]
             ]

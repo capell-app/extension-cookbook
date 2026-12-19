@@ -31,27 +31,18 @@ it('registers the page-variation recipe while the cookbook is installed and enab
     });
 });
 
-it('tags the section recipe only while Content Sections is available', function (bool $available): void {
-    InstalledRuntimeState::run(static function () use ($available): void {
+it('tags the section recipe while the cookbook is installed and enabled', function (): void {
+    InstalledRuntimeState::run(static function (): void {
         $app = InstalledRuntimeTestCase::boot(InstalledRuntimeParity::manifest('extension-cookbook'), true, sourceRoot: dirname(__DIR__, 2));
-        $tagged = static fn (): array => extensionCookbookTaggedSectionProviders($app);
-        CapellCore::partialMock()->shouldReceive('isPackageAvailable')->with('capell-app/content-sections')->andReturn($available);
 
-        $before = $tagged();
-        $provider = new FrontendServiceProvider($app);
-        (new ReflectionMethod($provider, 'registerSectionRecipe'))->invoke($provider);
+        expect(extensionCookbookTaggedSectionProviders($app))->toContain(ExtensionCookbookSectionDefinitionProvider::class);
 
-        expect(in_array(ExtensionCookbookSectionDefinitionProvider::class, $tagged(), true))->toBe($available)
-            ->and(in_array(ExtensionCookbookSectionDefinitionProvider::class, $before, true))->toBeFalse();
-
-        if ($available) {
-            $definition = (new ExtensionCookbookSectionDefinitionProvider)->definitions()[0];
-            expect($definition->key)->toBe(ExtensionCookbookSectionDefinitionProvider::KEY)
-                ->and($definition->label)->not->toBe('')
-                ->and(view()->exists($definition->component))->toBeTrue();
-        }
+        $definition = (new ExtensionCookbookSectionDefinitionProvider)->definitions()[0];
+        expect($definition->key)->toBe(ExtensionCookbookSectionDefinitionProvider::KEY)
+            ->and($definition->label)->not->toBe('')
+            ->and(view()->exists($definition->component))->toBeTrue();
     });
-})->with([true, false]);
+});
 
 it('leaves both recipes unregistered while the cookbook is not installed and enabled', function (): void {
     InstalledRuntimeState::run(static function (): void {

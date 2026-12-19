@@ -12,6 +12,10 @@ use Capell\Core\Support\PackageRegistry\CapellPackageLoader;
 use Capell\Core\Support\PackageRegistry\CapellPackageRegistry;
 use Capell\Core\Support\Runtime\RuntimeRoleProviderPolicy;
 use Capell\Core\Support\Runtime\RuntimeRoleResolver;
+use Capell\ExtensionCookbook\Providers\AdminServiceProvider;
+use Capell\ExtensionCookbook\Providers\ExtensionCookbookServiceProvider;
+use Capell\ExtensionCookbook\Providers\FrontendServiceProvider;
+use Capell\ExtensionCookbook\Providers\MigrationMetadataServiceProvider;
 use Illuminate\Contracts\Foundation\Application;
 use Mockery\MockInterface;
 
@@ -73,14 +77,14 @@ it('keeps provider buckets aligned with the runtime-role contract', function ():
     $policy = new RuntimeRoleProviderPolicy;
 
     expect($policy->extensionProviders($providers, RuntimeRole::Public))->toBe([
-        'Capell\\ExtensionCookbook\\Providers\\MigrationMetadataServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\ExtensionCookbookServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\FrontendServiceProvider',
+        MigrationMetadataServiceProvider::class,
+        ExtensionCookbookServiceProvider::class,
+        FrontendServiceProvider::class,
     ])->and($policy->extensionProviders($providers, RuntimeRole::Combined))->toBe([
-        'Capell\\ExtensionCookbook\\Providers\\MigrationMetadataServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\ExtensionCookbookServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\AdminServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\FrontendServiceProvider',
+        MigrationMetadataServiceProvider::class,
+        ExtensionCookbookServiceProvider::class,
+        AdminServiceProvider::class,
+        FrontendServiceProvider::class,
     ]);
 });
 
@@ -135,14 +139,14 @@ it('loads the enabled package through the installed runtime-role provider matrix
     );
 
     expect($publicLoader->collectProviders())->toBe([
-        'Capell\\ExtensionCookbook\\Providers\\MigrationMetadataServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\ExtensionCookbookServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\FrontendServiceProvider',
+        MigrationMetadataServiceProvider::class,
+        ExtensionCookbookServiceProvider::class,
+        FrontendServiceProvider::class,
     ])->and($authoringLoader->collectProviders())->toBe([
-        'Capell\\ExtensionCookbook\\Providers\\MigrationMetadataServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\ExtensionCookbookServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\AdminServiceProvider',
-        'Capell\\ExtensionCookbook\\Providers\\FrontendServiceProvider',
+        MigrationMetadataServiceProvider::class,
+        ExtensionCookbookServiceProvider::class,
+        AdminServiceProvider::class,
+        FrontendServiceProvider::class,
     ]);
 });
 
@@ -186,5 +190,13 @@ it('loads no runtime providers for a disabled package', function (): void {
             configuredValue: RuntimeRole::Public->value,
             valid: true,
         )),
-    )->collectProviders())->toBe(['Capell\\ExtensionCookbook\\Providers\\MigrationMetadataServiceProvider']);
+    )->collectProviders())->toBe([MigrationMetadataServiceProvider::class]);
+});
+
+it('declares a cache-safe public footprint so the example keeps pages in the HTML cache', function (): void {
+    $manifest = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/capell.json'), true, 512, JSON_THROW_ON_ERROR);
+
+    expect(data_get($manifest, 'performance.cacheSafety.cacheable'))->toBeTrue()
+        ->and(data_get($manifest, 'performance.cacheSafety.sensitiveOutput'))->toBeFalse()
+        ->and(data_get($manifest, 'performance.cacheSafety.invalidationSources'))->not->toBeEmpty();
 });

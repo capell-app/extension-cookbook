@@ -593,11 +593,11 @@ UninstallExtensionCookbookPackageAction::run($package);
 the `capell-extension-cookbook::section.reference-note` Blade component.
 Content Sections is optional, so `FrontendServiceProvider` tags the provider
 with `SectionDefinitionProvider::TAG` only when Content Sections is available, and the
-package `composer.json` lists `capell-app/content-sections` under `suggest`.
+package `composer.json` lists `capell-app/layout-builder` under `suggest`.
 The registration runs only while the cookbook is installed and enabled.
 
 ```php
-if (CapellCore::isPackageAvailable('capell-app/content-sections')) {
+if (CapellCore::isPackageAvailable('capell-app/layout-builder')) {
     $this->app->tag(ExtensionCookbookSectionDefinitionProvider::class, ExtensionCookbookSectionDefinitionProvider::TAG);
 }
 ```

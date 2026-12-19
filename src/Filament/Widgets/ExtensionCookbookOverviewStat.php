@@ -14,6 +14,8 @@ use Override;
 
 final class ExtensionCookbookOverviewStat extends StatsOverviewWidget
 {
+    protected ?string $pollingInterval = null;
+
     protected int|string|array $columnSpan = 'full';
 
     #[Override]

@@ -22,7 +22,7 @@
             "capell-app/frontend",
             "capell-app/layout-builder"
         ],
-        "supports": ["capell-app/content-sections"],
+        "supports": [],
         "conflicts": []
     },
     "providers": {
@@ -279,10 +279,19 @@
         "adminQueryBudget": 20,
         "cacheTags": ["extension-cookbook"],
         "cacheSafety": {
-            "cacheable": false,
+            "cacheable": true,
             "variesBy": [],
             "sensitiveOutput": false,
-            "invalidationSources": [],
+            "invalidationSources": [
+                {
+                    "model": "Capell\\ExtensionCookbook\\Models\\ReferenceGuide",
+                    "events": ["created", "updated", "deleted"]
+                },
+                {
+                    "model": "Capell\\ExtensionCookbook\\Models\\ReferenceEntry",
+                    "events": ["created", "updated", "deleted"]
+                }
+            ],
             "queueInvalidation": false
         }
     },

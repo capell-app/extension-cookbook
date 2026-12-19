@@ -125,15 +125,8 @@ final class FrontendServiceProvider extends ServiceProvider
         $this->app->make(FrontendHookRegistrar::class);
     }
 
-    /**
-     * Content Sections is optional: tag the provider only when Content Sections is available.
-     */
     private function registerSectionRecipe(): void
     {
-        if (! CapellCore::isPackageAvailable('capell-app/content-sections')) {
-            return;
-        }
-
         $this->app->scoped(ExtensionCookbookSectionDefinitionProvider::class);
         $this->app->tag(ExtensionCookbookSectionDefinitionProvider::class, ExtensionCookbookSectionDefinitionProvider::TAG);
         $this->app->make(RecordsExtensionContributionReceipt::class)->recordContributionFromSource(

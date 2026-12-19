@@ -6,13 +6,12 @@ namespace Capell\ExtensionCookbook\Bridges;
 
 use Capell\ContentSections\Contracts\SectionDefinitionProvider;
 use Capell\ContentSections\Data\SectionDefinitionData;
-use Capell\Core\Facades\CapellCore;
 use Capell\ExtensionCookbook\Filament\Configurators\ExtensionCookbookSectionConfigurator;
 use Override;
 
 /**
- * Recipe: contribute a content section. Content Sections is optional, so the
- * service provider only tags this class when Content Sections is available.
+ * Recipe: contribute a content section. Sections ship with Layout Builder,
+ * which the cookbook requires, so the provider is always tagged.
  */
 final class ExtensionCookbookSectionDefinitionProvider implements SectionDefinitionProvider
 {
@@ -22,10 +21,6 @@ final class ExtensionCookbookSectionDefinitionProvider implements SectionDefinit
     #[Override]
     public function definitions(): array
     {
-        if (! CapellCore::isPackageAvailable('capell-app/content-sections')) {
-            return [];
-        }
-
         return [
             new SectionDefinitionData(
                 key: self::KEY,
