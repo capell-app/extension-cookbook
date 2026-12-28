@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Capell\ExtensionCookbook\Policies;
 
+use Capell\Admin\Support\Permissions\CapellAbility;
 use Capell\Admin\Support\SiteScope;
+use Capell\Core\Contracts\Permissions\UserAccess;
 use Capell\ExtensionCookbook\Models\ReferenceEntry;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Support\Facades\Gate;
 
 final class ReferenceEntryPolicy
 {
@@ -38,7 +39,7 @@ final class ReferenceEntryPolicy
 
     private function allows(?Authenticatable $user, string $permission): bool
     {
-        return $user !== null && Gate::forUser($user)->allows($permission);
+        return $user !== null && CapellAbility::allowsFor($user, $permission);
     }
 
     private function canUseEntrySite(?Authenticatable $user, ReferenceEntry $entry): bool
@@ -53,6 +54,6 @@ final class ReferenceEntryPolicy
 
         $siteId = $entry->getAttribute('site_id');
 
-        return is_numeric($siteId) && $user->getAssignedSiteIds()->contains((int) $siteId);
+        return is_numeric($siteId) && resolve(UserAccess::class)->assignedSiteIds($user)->contains((int) $siteId);
     }
 }

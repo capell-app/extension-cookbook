@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Capell\ExtensionCookbook\Filament\Widgets;
 
+use Capell\Admin\Support\Permissions\CapellAbility;
 use Capell\ExtensionCookbook\Support\Admin\ExtensionCookbookCoverageCatalogue;
 use Filament\Widgets\Widget;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Support\Facades\Gate;
 use Override;
 
 final class ExtensionCookbookDashboardWidget extends Widget
@@ -20,7 +20,7 @@ final class ExtensionCookbookDashboardWidget extends Widget
         $user = auth()->user();
 
         return $user instanceof Authenticatable
-            && Gate::forUser($user)->allows('View:ExtensionCookbook');
+            && CapellAbility::allowsFor($user, 'View:ExtensionCookbook');
     }
 
     /** @return array<string, list<array{type: string, status: string, purpose: string}>> */

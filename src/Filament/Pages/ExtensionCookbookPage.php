@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Capell\ExtensionCookbook\Filament\Pages;
 
 use Capell\Admin\Enums\NavigationGroupEnum;
+use Capell\Admin\Support\Permissions\CapellAbility;
 use Capell\ExtensionCookbook\Support\Admin\ExtensionCookbookCoverageCatalogue;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Support\Facades\Gate;
 use Override;
 
 final class ExtensionCookbookPage extends Page
@@ -40,7 +40,7 @@ final class ExtensionCookbookPage extends Page
         $user = auth()->user();
 
         return $user instanceof Authenticatable
-            && Gate::forUser($user)->allows('View:ExtensionCookbook');
+            && CapellAbility::allowsFor($user, 'View:ExtensionCookbook');
     }
 
     /** @return array<string, list<array{type: string, status: string, purpose: string}>> */

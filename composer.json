@@ -6,8 +6,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "capell-app/admin": "^1.0.83",
-        "capell-app/core": "^1.0.87",
+        "capell-app/admin": "^1.0.100",
+        "capell-app/core": "^1.0.100",
         "capell-app/frontend": "^1.0.79",
         "capell-app/layout-builder": "^1.0",
         "filament/forms": "^5.12.1",

@@ -5,7 +5,7 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3f6dd018def9e4c4901a7d5936ced47e23750a8b",
+                "commit": "c7152ac117e18140965a9896dcdfb5d1ff923b64",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "2f0860a0903b579686b6e2292b7a8f85e07f17ef6079460a736681b04d248f64",
                     "Providers/ExtensionCookbookServiceProvider.php": "03887442311bd85790b3ead7b8df870c97dd8b4f1f7b78fdefef8a6f5123dbe6",
@@ -711,9 +711,6 @@
                     "Capell\\Admin\\Support\\CapellAdminManager": {
                         "bootedAdminBridges": {
                             "capell-app/extension-cookbook:Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookAdminBridge": true
-                        },
-                        "suppressedExtensionPageNavigation": {
-                            "Capell\\ExtensionCookbook\\Filament\\Pages\\ExtensionCookbookPage": true
                         }
                     },
                     "Capell\\Admin\\Support\\Dashboard\\DashboardFilamentWidgetRegistry": {
@@ -1251,7 +1248,7 @@
                         true,
                         [
                             "<vendor>/laravel/framework/src/Illuminate/Console/Scheduling/Schedule.php",
-                            "Illuminate\\Console\\Scheduling\\Schedule(): bound=Illuminate\\Console\\Scheduling\\Schedule",
+                            "Illuminate\\Console\\Scheduling\\Schedule():void bound=Illuminate\\Console\\Scheduling\\Schedule",
                             {
                                 "connection": null,
                                 "job": {
@@ -1677,9 +1674,6 @@
                     "Capell\\Admin\\Support\\CapellAdminManager": {
                         "bootedAdminBridges": {
                             "capell-app/extension-cookbook:Capell\\ExtensionCookbook\\Bridges\\ExtensionCookbookAdminBridge": true
-                        },
-                        "suppressedExtensionPageNavigation": {
-                            "Capell\\ExtensionCookbook\\Filament\\Pages\\ExtensionCookbookPage": true
                         }
                     },
                     "Capell\\Admin\\Support\\Dashboard\\DashboardFilamentWidgetRegistry": {
