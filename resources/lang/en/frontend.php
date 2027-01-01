@@ -7,5 +7,6 @@ return [
     'title' => 'Extension examples',
     'description' => 'Explore practical examples of routes, content, assets, health checks, and safe public rendering.',
     'included_examples' => 'Examples in this reference',
-    'route_note' => 'Additional examples are available.',
+    'no_examples' => 'There are no examples on this site yet.',
+    'route_note' => 'This line comes from a render hook.',
 ];

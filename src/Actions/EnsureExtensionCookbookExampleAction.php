@@ -6,6 +6,7 @@ namespace Capell\ExtensionCookbook\Actions;
 
 use Capell\Core\Models\Site;
 use Capell\Core\Support\TableName;
+use Capell\ExtensionCookbook\Data\ReferenceEntryData;
 use Capell\ExtensionCookbook\Models\ReferenceEntry;
 use Illuminate\Support\Facades\Schema;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -31,17 +32,15 @@ final class EnsureExtensionCookbookExampleAction
         $entries = [];
 
         foreach ($this->resolveSiteIds($arguments) as $siteId) {
-            $entries[] = ReferenceEntry::query()->firstOrCreate(
-                [
-                    'site_id' => $siteId,
-                    'slug' => config()->string('extension-cookbook.example.slug'),
-                ],
-                [
-                    'title' => config()->string('extension-cookbook.example.title'),
-                    'summary' => config()->string('extension-cookbook.example.summary'),
-                    'body' => config()->string('extension-cookbook.example.body'),
-                ],
-            );
+            $slug = config()->string('extension-cookbook.example.slug');
+            $entries[] = ReferenceEntry::query()->where('site_id', $siteId)->where('slug', $slug)->first()
+                ?? CreateReferenceEntryAction::run(new ReferenceEntryData(
+                    title: config()->string('extension-cookbook.example.title'),
+                    slug: $slug,
+                    summary: config()->string('extension-cookbook.example.summary'),
+                    body: config()->string('extension-cookbook.example.body'),
+                    siteId: $siteId,
+                ));
         }
 
         return $entries;

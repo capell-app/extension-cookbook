@@ -49,6 +49,46 @@
             "screenshotPath": "packages/extension-cookbook/docs/screenshots/extension-cookbook-public.png",
             "useCase": "A package developer verifies the anonymous public route renders the canonical reference content without authoring or package internals.",
             "notes": "Baseline contract only; this entry becomes required when authentic installed-App runner evidence exists. Authentic route-backed capture must be anonymous-safe; do not fabricate a screenshot."
+        },
+        {
+            "id": "extension-cookbook-close-up",
+            "title": "Close-up of the list of worked examples.",
+            "package": "extension-cookbook",
+            "surface": "admin",
+            "targetType": "admin-surface",
+            "target": "/admin/extension-cookbook",
+            "url": "/admin/extension-cookbook",
+            "required": true,
+            "waitFor": ".fi-section",
+            "requiredViewport": {
+                "width": 560,
+                "height": 1000
+            },
+            "colorSchemes": ["light"],
+            "closeUp": {
+                "selector": ".fi-section >> nth=0",
+                "width": 560,
+                "frame": {
+                    "ground": "blue",
+                    "part": {
+                        "x": 14,
+                        "y": 24,
+                        "width": 532,
+                        "height": 262
+                    },
+                    "focus": {
+                        "x": 38,
+                        "y": 102,
+                        "width": 484,
+                        "height": 82
+                    },
+                    "fade": ["bottom"],
+                    "zoom": 1.12
+                }
+            },
+            "useCase": "Someone choosing an extension sees the list of worked examples, large enough to read on a phone.",
+            "notes": "Leads the Marketplace gallery. The frame's part and focus are CSS pixels of the capture: look at the picture after a change to the screen.",
+            "screenshotPath": "packages/extension-cookbook/docs/screenshots/extension-cookbook-close-up.webp"
         }
     ],
     "notes": "Capture targets are contracts for the main review. No workflow screenshots are fabricated in this package."

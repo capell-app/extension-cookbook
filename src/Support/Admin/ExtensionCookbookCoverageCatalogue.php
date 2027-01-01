@@ -160,7 +160,7 @@ final class ExtensionCookbookCoverageCatalogue
             'section' => 'demonstrated',
             'page-type' => 'demonstrated',
             'dashboard-widget' => 'demonstrated',
-            'overview-stat' => 'demonstrated',
+            'overview-stat' => 'inactive',
             'schema-extender' => 'demonstrated',
             'configurator' => 'demonstrated',
             'model' => 'demonstrated',

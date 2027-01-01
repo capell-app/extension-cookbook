@@ -19,7 +19,7 @@ A sample widget shows a title and a summary as a card, and a small health check 
 
 1. Install the package: `composer require capell-app/extension-cookbook:@beta`.
 2. For developers building a Capell extension: Permission to view the Extension Cookbook (the `View:ExtensionCookbook` permission) in a development environment.
-3. Open `/admin/extension-cookbook`. Under **System**, open **Capell Extension Cookbook** and read the Extension coverage groups, then the Registrar method coverage section. Each card names a contract and whether the cookbook demonstrates it.
+3. Open `/admin/extension-cookbook`. Under **Developer**, open **Capell Extension Cookbook** and read the Extension coverage groups, then the Registrar method coverage section. Each card names a contract and whether the cookbook demonstrates it.
 4. Check the result: The page lists every demonstrated contract with its status, so you can pick the first recipe to copy. Next: Open the contribution map in the package docs, find the registrar for that contract in **Which registrar?**, and copy its focused test.
 
 ## For Developers
@@ -43,11 +43,12 @@ The [contribution map](docs/contribution-map.md) traces each demonstrated seam t
 
 ## Screens And Workflow
 
-![Marketplace card with a cut-off title, two checklist panels labelled Find and Trace and a three-step diagram](docs/assets/marketplace/extension-card.jpg)
+![Close-up of the list of worked examples](docs/screenshots/extension-cookbook-close-up.webp)
 
 - Capell Extension Cookbook in the admin extension catalogue (admin).
 - Extension Cookbook widget in Layout Builder (admin).
 - Public Capell Extension Cookbook route (frontend).
+- Close-up of the list of worked examples (admin).
 
 ## Install Impact
 

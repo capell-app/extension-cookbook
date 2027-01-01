@@ -32,6 +32,7 @@ it('gives reference guides the layout_id column the layout usage count reads', f
         '2026_11_14_000001_create_extension_cookbook_guides',
         '2026_11_14_000002_add_publish_dates_to_extension_cookbook_guides',
         '2026_11_15_000001_add_layout_to_extension_cookbook_guides',
+        '2026_12_30_000010_index_the_columns_extension_cookbook_looks_up',
     ] as $migrationName) {
         (require dirname(__DIR__, 3) . '/database/migrations/' . $migrationName . '.php')->up();
     }
@@ -60,6 +61,7 @@ it('can run the migration twice and roll it back', function (): void {
 
     $migration->up();
     $migration->up();
+
     expect(Schema::hasColumn('extension_cookbook_guides', 'layout_id'))->toBeTrue();
 
     $migration->down();

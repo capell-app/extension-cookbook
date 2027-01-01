@@ -5,11 +5,11 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "c7152ac117e18140965a9896dcdfb5d1ff923b64",
+                "commit": "e684e1c60954ff3550675f2b4123c9ee04fbf689",
                 "providers": {
-                    "Providers/AdminServiceProvider.php": "2f0860a0903b579686b6e2292b7a8f85e07f17ef6079460a736681b04d248f64",
-                    "Providers/ExtensionCookbookServiceProvider.php": "03887442311bd85790b3ead7b8df870c97dd8b4f1f7b78fdefef8a6f5123dbe6",
-                    "Providers/FrontendServiceProvider.php": "ceda2446bf7c26a157d13b21cd93643e6003435082845d8328862bdc4d560304",
+                    "Providers/AdminServiceProvider.php": "92819b4583ed1394e6a039b73837f1dd73d0476f501abe4ccb063772bbada4c0",
+                    "Providers/ExtensionCookbookServiceProvider.php": "2ce67b1b7ac08fe361f10d8609fdff3bc1149b0727cc045e14b72207312f41cb",
+                    "Providers/FrontendServiceProvider.php": "ca86f72c8289cb0f7796cafefb9559565c4212139ea65c7a5a3b80c31455a995",
                     "Providers/MigrationMetadataServiceProvider.php": "f8e747932693afe4c03d0942937ce3ad583cffa2e09e1cbb4c32b306359293da"
                 },
                 "configure": null
@@ -344,6 +344,14 @@
                         "source"
                     ],
                     [
+                        "reserved-frontend-path",
+                        "reserved-path:exact:extension-cookbook",
+                        "Capell\\Frontend\\Support\\Routing\\ReservedFrontendPathRegistry",
+                        "Capell\\Frontend\\Support\\Routing\\ReservedFrontendPathRegistry",
+                        "frontend",
+                        "context"
+                    ],
+                    [
                         "frontend-component",
                         "extension-cookbook.widget",
                         "capell-extension-cookbook::widget.extension-cookbook",
@@ -587,6 +595,13 @@
                             "render-hook",
                             "extension-cookbook.route-note",
                             "Capell\\ExtensionCookbook\\Support\\Frontend\\ExtensionCookbookRenderHook"
+                        ]
+                    ],
+                    "reserved-frontend-path": [
+                        [
+                            "reserved-frontend-path",
+                            "reserved-path:exact:extension-cookbook",
+                            "Capell\\Frontend\\Support\\Routing\\ReservedFrontendPathRegistry"
                         ]
                     ],
                     "schema-extender": [
@@ -1153,6 +1168,11 @@
                             ]
                         }
                     },
+                    "Capell\\Frontend\\Support\\Routing\\ReservedFrontendPathRegistry": {
+                        "exactPaths": {
+                            "extension-cookbook": true
+                        }
+                    },
                     "Capell\\LayoutBuilder\\Support\\LayoutWidgets\\LayoutWidgetRegistry": {
                         "authoritativeDefinitions": {
                             "frontend-blade:capell-app.extension-cookbook": true
@@ -1230,7 +1250,10 @@
                         "capell-extension-cookbook.index",
                         "extension-cookbook",
                         ["GET", "HEAD"],
-                        [],
+                        [
+                            "web",
+                            "Capell\\ExtensionCookbook\\Http\\Middleware\\ResolveExtensionCookbookSite"
+                        ],
                         "Capell\\ExtensionCookbook\\Http\\Controllers\\ExtensionCookbookController",
                         {
                             "as": "capell-extension-cookbook.index",
@@ -1891,6 +1914,14 @@
                     "Capell\\ExtensionCookbook\\ContentGraph\\ReferenceEntryContentGraphExtractor",
                     "runtime",
                     "source"
+                ],
+                [
+                    "reserved-frontend-path",
+                    "reserved-path:exact:extension-cookbook",
+                    "Capell\\Frontend\\Support\\Routing\\ReservedFrontendPathRegistry",
+                    "Capell\\Frontend\\Support\\Routing\\ReservedFrontendPathRegistry",
+                    "frontend",
+                    "context"
                 ],
                 [
                     "frontend-component",

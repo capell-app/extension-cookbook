@@ -14,7 +14,7 @@ return [
     ],
     'settings' => [
         'title' => 'Capell Extension Cookbook',
-        'enabled' => 'Enable extension cookbook',
+        'enabled' => 'Show the public example page',
     ],
     'stats' => [
         'enabled' => 'Enabled examples',

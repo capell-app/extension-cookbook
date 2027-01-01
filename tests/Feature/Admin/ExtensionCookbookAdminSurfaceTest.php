@@ -35,6 +35,7 @@ use Capell\ExtensionCookbook\Models\ReferenceEntry;
 use Capell\ExtensionCookbook\Policies\ReferenceEntryPolicy;
 use Capell\ExtensionCookbook\Support\Admin\ExtensionCookbookCoverageCatalogue;
 use Filament\FilamentServiceProvider;
+use Filament\Schemas\Schema as FilamentSchema;
 use Filament\Support\SupportServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -120,16 +121,30 @@ it('keeps the catalogue typed and complete across the three admin groups', funct
         ->and(collect($catalogue)->flatten(1)->keyBy('type')->only([
             'agent-capability',
             'builder-block',
+            'overview-stat',
         ])->pluck('status')->unique()->sort()->values()->all())->toBe([
             'Deliberately inactive',
         ])
         ->and(collect($catalogue)->flatten(1)->keyBy('type')->except([
             'agent-capability',
             'builder-block',
+            'overview-stat',
         ])->pluck('status')->unique()->all())->toBe([
             'Demonstrated',
         ])
         ->and(collect($catalogue)->flatten(1)->every(fn (array $entry): bool => isset($entry['type'], $entry['status'], $entry['purpose'])))->toBeTrue();
+});
+
+it('marks a type as demonstrated only when the manifest declares it', function (): void {
+    $manifest = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/capell.json'), true, 512, JSON_THROW_ON_ERROR);
+    $contributions = data_get($manifest, 'contributes');
+    $declared = collect(is_array($contributions) ? $contributions : [])->pluck('type');
+    $demonstrated = collect(ExtensionCookbookCoverageCatalogue::entries())
+        ->flatten(1)
+        ->where('status', 'Demonstrated')
+        ->pluck('type');
+
+    expect($demonstrated->diff($declared)->values()->all())->toBe([]);
 });
 
 it('keeps registrar coverage separate and marks global replacement seams inactive', function (): void {
@@ -217,6 +232,7 @@ it('uses the declared extension cookbook permission for admin pages, widgets and
     expect(ExtensionCookbookPage::canAccess())->toBeTrue()
         ->and(ExtensionCookbookDashboardWidget::canView())->toBeTrue()
         ->and(ExtensionCookbookOverviewStat::canView())->toBeTrue()
+        ->and((new ExtensionCookbookPageSchemaExtender)->extendSidebarComponents(FilamentSchema::make()))->not->toBe([])
         ->and($policy->viewAny($user))->toBeTrue()
         ->and($policy->view($user, $entry))->toBeTrue()
         ->and($policy->create($user))->toBeTrue()
@@ -227,7 +243,8 @@ it('uses the declared extension cookbook permission for admin pages, widgets and
 
     expect(ExtensionCookbookPage::canAccess())->toBeFalse()
         ->and(ExtensionCookbookDashboardWidget::canView())->toBeFalse()
-        ->and(ExtensionCookbookOverviewStat::canView())->toBeFalse();
+        ->and(ExtensionCookbookOverviewStat::canView())->toBeFalse()
+        ->and((new ExtensionCookbookPageSchemaExtender)->extendSidebarComponents(FilamentSchema::make()))->toBe([]);
 });
 
 it('scopes reference entries, aggregate stats, workflow attention and policy checks by site', function (): void {

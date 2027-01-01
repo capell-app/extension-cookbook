@@ -45,6 +45,7 @@ final class ExtensionCookbookServiceProvider extends AbstractPackageServiceProvi
                 '2026_11_14_000001_create_extension_cookbook_guides',
                 '2026_11_14_000002_add_publish_dates_to_extension_cookbook_guides',
                 '2026_11_15_000001_add_layout_to_extension_cookbook_guides',
+                '2026_12_30_000010_index_the_columns_extension_cookbook_looks_up',
             ]);
     }
 
@@ -58,7 +59,7 @@ final class ExtensionCookbookServiceProvider extends AbstractPackageServiceProvi
             ->subscriber(ReferenceEntrySubscriber::class)
             ->settingsClass(ExtensionCookbookSettings::group(), ExtensionCookbookSettings::class)
             ->settingsMetadata(new SettingsGroupMetadata(ExtensionCookbookSettings::group(), 'Capell Extension Cookbook', packageName: self::$packageName))
-            ->outboundEvent(new OutboundEventDefinitionData('extension-cookbook.entry-published', 1, ReferenceEntryPublishedPayloadData::class, 'A Capell Extension Cookbook entry was published.', self::$packageName))
+            ->outboundEvent(new OutboundEventDefinitionData(ReferenceEntrySubscriber::OUTBOUND_EVENT, 1, ReferenceEntryPublishedPayloadData::class, 'A Capell Extension Cookbook entry was published.', self::$packageName))
             ->metricCollector(ReferenceEntryMetricsCollector::class);
 
         if ($this->app->runningInConsole()) {

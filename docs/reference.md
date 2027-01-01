@@ -35,6 +35,7 @@ Capell Extension Cookbook is an **Available** Capell package in the **Capell Ess
 - `packages/extension-cookbook/database/migrations/2026_11_14_000001_create_extension_cookbook_guides.php`
 - `packages/extension-cookbook/database/migrations/2026_11_14_000002_add_publish_dates_to_extension_cookbook_guides.php`
 - `packages/extension-cookbook/database/migrations/2026_11_15_000001_add_layout_to_extension_cookbook_guides.php`
+- `packages/extension-cookbook/database/migrations/2026_12_30_000010_index_the_columns_extension_cookbook_looks_up.php`
 
 ### Settings migrations
 
@@ -155,6 +156,7 @@ Capell Extension Cookbook is an **Available** Capell package in the **Capell Ess
 - `packages/extension-cookbook/resources/views/filament/pages/extension-cookbook.blade.php`
 - `packages/extension-cookbook/resources/views/filament/widgets/dashboard.blade.php`
 - `packages/extension-cookbook/resources/views/frontend/index.blade.php`
+- `packages/extension-cookbook/resources/views/layouts/plain.blade.php`
 - `packages/extension-cookbook/resources/views/section/reference-note.blade.php`
 - `packages/extension-cookbook/resources/views/widget/extension-cookbook.blade.php`
 
@@ -168,7 +170,7 @@ Capell Extension Cookbook is an **Available** Capell package in the **Capell Ess
 - Required tables: `extension_cookbook_entries`.
 - Models: `ReferenceEntry`, `ReferenceGuide`.
 - Core record references in migrations: `sites via site_id`, `layouts via layout_id`.
-- Migration files: `2026_08_29_000001_create_extension_cookbook_entries.php`, `2026_08_29_000002_scope_extension_cookbook_entry_slugs.php`, `2026_11_14_000001_create_extension_cookbook_guides.php`, `2026_11_14_000002_add_publish_dates_to_extension_cookbook_guides.php`, `2026_11_15_000001_add_layout_to_extension_cookbook_guides.php`.
+- Migration files: `2026_08_29_000001_create_extension_cookbook_entries.php`, `2026_08_29_000002_scope_extension_cookbook_entry_slugs.php`, `2026_11_14_000001_create_extension_cookbook_guides.php`, `2026_11_14_000002_add_publish_dates_to_extension_cookbook_guides.php`, `2026_11_15_000001_add_layout_to_extension_cookbook_guides.php`, `2026_12_30_000010_index_the_columns_extension_cookbook_looks_up.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare cascade-on-delete relationships and null-on-delete relationships; no timed pruning or retention schedule is declared in `capell.json`.
 

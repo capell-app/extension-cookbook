@@ -165,7 +165,8 @@
                 "2026_08_29_000002_scope_extension_cookbook_entry_slugs",
                 "2026_11_14_000001_create_extension_cookbook_guides",
                 "2026_11_14_000002_add_publish_dates_to_extension_cookbook_guides",
-                "2026_11_15_000001_add_layout_to_extension_cookbook_guides"
+                "2026_11_15_000001_add_layout_to_extension_cookbook_guides",
+                "2026_12_30_000010_index_the_columns_extension_cookbook_looks_up"
             ]
         },
         {
@@ -335,6 +336,11 @@
         ],
         "categories": ["admin", "console", "foundation", "frontend"],
         "screenshots": [
+            {
+                "path": "docs/screenshots/extension-cookbook-close-up.webp",
+                "alt": "Core contributions list with page type and model examples, each marked Demonstrated.",
+                "caption": "Developers see which extension points the example package demonstrates."
+            },
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",
                 "alt": "Marketplace card with a cut-off title, two checklist panels labelled Find and Trace and a three-step diagram",

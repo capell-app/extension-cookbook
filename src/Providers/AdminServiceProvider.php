@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\ExtensionCookbook\Providers;
 
 use Capell\Admin\Facades\CapellAdmin;
+use Capell\Admin\Support\CapellAdminManager;
 use Capell\Core\Support\Extensions\ExtensionContributionReceiptContext;
 use Capell\Core\Support\Extensions\ExtensionContributionReceiptRegistry;
 use Capell\Core\Support\Packages\RegistersInstalledRuntime;
@@ -28,18 +29,11 @@ final class AdminServiceProvider extends ServiceProvider
         $this->registerInstalledRuntime(self::$packageName, 'admin');
         $this->loadTranslationsFrom(__DIR__ . '/../../resources/lang', 'capell-extension-cookbook');
 
-        // Admin prepares registered bridges while constructing the Filament panel.
-        if (class_exists(CapellAdmin::class) && class_exists(Page::class)) {
-            // The admin plugin can register this provider from inside another package's
-            // receipt context, so the bridge is recorded under this package's admin
-            // bucket explicitly, as the manifest declares it.
-            $this->app->make(ExtensionContributionReceiptRegistry::class)->withContext(
-                ExtensionContributionReceiptContext::forPackage(self::$packageName, 'admin', self::class),
-                static fn () => CapellAdmin::registerAdminBridge(
-                    self::$packageName,
-                    ExtensionCookbookAdminBridge::class,
-                ),
-            );
+        // This provider can register before the admin does. Asking for the CapellAdmin facade here would make a second
+        // list of admin screens, and `route:cache` would lose the admin's own. So the bridge waits until the admin's
+        // manager is first used, which is still before the Filament panel is built.
+        if (class_exists(CapellAdminManager::class) && class_exists(Page::class)) {
+            $this->callAfterResolving(CapellAdminManager::class, $this->registerAdminBridge(...));
         }
     }
 
@@ -60,4 +54,15 @@ final class AdminServiceProvider extends ServiceProvider
     }
 
     protected function bootInstalledRuntime(): void {}
+
+    private function registerAdminBridge(CapellAdminManager $admin): void
+    {
+        // The admin plugin can register this provider from inside another package's
+        // receipt context, so the bridge is recorded under this package's admin
+        // bucket explicitly, as the manifest declares it.
+        $this->app->make(ExtensionContributionReceiptRegistry::class)->withContext(
+            ExtensionContributionReceiptContext::forPackage(self::$packageName, 'admin', self::class),
+            static fn () => $admin->registerAdminBridge(self::$packageName, ExtensionCookbookAdminBridge::class),
+        );
+    }
 }

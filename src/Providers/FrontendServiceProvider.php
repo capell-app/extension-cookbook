@@ -25,6 +25,7 @@ use Capell\Frontend\Enums\FrontendComponentTarget;
 use Capell\Frontend\Enums\RenderHookLocation;
 use Capell\Frontend\Support\Assets\FrontendResourceRegistry;
 use Capell\Frontend\Support\Render\FrontendHookRegistrar;
+use Capell\Frontend\Support\Routing\ReservedFrontendPathRegistry;
 use Capell\LayoutBuilder\Data\WidgetExtensions\WidgetExtensionDefinitionData;
 use Capell\LayoutBuilder\Support\WidgetExtensions\WidgetExtensionRegistrar;
 use Illuminate\Support\Facades\Blade;
@@ -47,6 +48,7 @@ final class FrontendServiceProvider extends ServiceProvider
     {
         $base = dirname(__DIR__, 2);
         $this->loadRoutesFrom($base . '/routes/web.php');
+        $this->app->make(ReservedFrontendPathRegistry::class)->reserveExact('extension-cookbook');
         $this->loadViewsFrom($base . '/resources/views', 'capell-extension-cookbook');
         $this->loadTranslationsFrom($base . '/resources/lang', 'capell-extension-cookbook');
         Blade::anonymousComponentNamespace('Capell\\ExtensionCookbook\\View\\Components', 'extension-cookbook');
@@ -118,7 +120,7 @@ final class FrontendServiceProvider extends ServiceProvider
                 extension: new ExtensionCookbookRenderHook,
                 owner: ExtensionCookbookServiceProvider::$packageName,
                 key: 'extension-cookbook.route-note',
-                target: 'extension-cookbook',
+                target: ExtensionCookbookRenderHook::TARGET,
                 cacheSafe: true,
             );
         });

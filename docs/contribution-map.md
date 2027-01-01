@@ -14,24 +14,24 @@ alongside this catalogue.
 
 ## Complete contribution map
 
-The table below covers every current `ExtensionContributionType` value (28 at
-the time of writing). Contract validation comes from the Core manifest
-validator. Runtime registration is owned by the provider named in the last
-column.
+The table below covers every current `ExtensionContributionType` value.
+Contract validation comes from the Core manifest validator. Runtime registration
+is owned by the provider named in the last column.
 
 | Type                    | Contribution class                                                          | Runtime class or wiring                                                                                                                                           | Status                               |
 | ----------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `admin-page`            | `Manifest\\Admin\\ExtensionCookbookAdminPageContribution`                   | `AdminServiceProvider` registers `ExtensionCookbookAdminBridge`; bridge calls `AdminBridgeRegistrar::page()`                                                      | Demonstrated                         |
 | `admin-resource`        | `Manifest\\Admin\\ReferenceEntryResourceContribution`                       | Bridge calls `AdminBridgeRegistrar::resource()` for `ReferenceEntryResource`                                                                                      | Demonstrated                         |
 | `admin-action-extender` | `Manifest\\Admin\\ExtensionCookbookAdminActionExtenderContribution`         | Bridge calls `resourceHeaderActionExtender()`                                                                                                                     | Demonstrated                         |
-| `section`               | `Manifest\\Frontend\\ExtensionCookbookSectionContribution`                  | `FrontendServiceProvider` tags `ExtensionCookbookSectionDefinitionProvider` with the Content Sections tag when Content Sections is available                      | Demonstrated                         |
-| `page-type`             | `Manifest\\Core\\ExtensionCookbookPageTypeContribution`                     | `ExtensionCookbookServiceProvider::bootInstalledPackage()` calls `PackageSurfaceRegistrar::blueprintSubject()`, which transitively registers the page type        | Demonstrated (transitive)            |
+| `section`               | `Manifest\\Frontend\\ExtensionCookbookSectionContribution`                  | `FrontendServiceProvider` tags `ExtensionCookbookSectionDefinitionProvider` with the Content Sections tag                                                         | Demonstrated                         |
+| `page-type`             | `Manifest\\Core\\ExtensionCookbookPageTypeContribution`                     | `ExtensionCookbookServiceProvider::bootInstalledRuntime()` calls `PackageSurfaceRegistrar::blueprintSubject()`, which transitively registers the page type        | Demonstrated (transitive)            |
 | `dashboard-widget`      | `Manifest\\Admin\\ExtensionCookbookDashboardWidgetContribution`             | Bridge calls `extensionDashboardFilamentWidget()`                                                                                                                 | Demonstrated                         |
 | `dashboard-widget`      | `Manifest\\Admin\\ExtensionCookbookOverviewStatContribution`                | Bridge calls `filamentDashboardWidget(..., DashboardEnum::Main)`                                                                                                  | Demonstrated                         |
 | `overview-stat`         | None                                                                        | This package uses a Filament dashboard widget rather than Capell's overview-stat registry                                                                         | Not declared, deliberately inactive  |
 | `schema-extender`       | `Manifest\\Admin\\ExtensionCookbookSchemaExtenderContribution`              | Bridge calls `schemaExtender()` for the Page tag                                                                                                                  | Demonstrated                         |
 | `configurator`          | `Manifest\\Admin\\ExtensionCookbookConfiguratorContribution`                | Bridge calls `configurator()`                                                                                                                                     | Demonstrated                         |
-| `model`                 | `Manifest\\Core\\ReferenceEntryModelContribution`                           | `ExtensionCookbookServiceProvider::bootInstalledPackage()` calls `PackageSurfaceRegistrar::models([ReferenceEntry::class])`                                       | Demonstrated                         |
+| `builder-block`         | None                                                                        | No editor block is registered through `AdminBridgeRegistrar::builderBlock()`                                                                                      | Not declared, deliberately inactive  |
+| `model`                 | `Manifest\\Core\\ReferenceEntryModelContribution`                           | `ExtensionCookbookServiceProvider::bootInstalledRuntime()` calls `PackageSurfaceRegistrar::models([ReferenceEntry::class])`                                       | Demonstrated                         |
 | `permission`            | `Manifest\\Admin\\ExtensionCookbookPermissionsContribution`                 | `ReferenceEntryResource::canAccess()` checks the package permission gate                                                                                          | Demonstrated                         |
 | `route`                 | `Manifest\\Frontend\\ExtensionCookbookRoutesContribution`                   | `FrontendServiceProvider` loads `routes/web.php`                                                                                                                  | Demonstrated                         |
 | `setting`               | `Manifest\\Core\\ExtensionCookbookSettingContribution`                      | Core provider calls `settingsClass()` and `settingsMetadata()`; `settingsClass()` transitively derives and registers the schema                                   | Demonstrated (transitive)            |
@@ -39,7 +39,7 @@ column.
 | `frontend-component`    | `Manifest\\Frontend\\ExtensionCookbookFrontendComponentContribution`        | Provider tags `ExtensionCookbookFrontendComponentContributor`, which returns a typed Blade component contribution                                                 | Demonstrated                         |
 | `public-render-data`    | None                                                                        | No package-owned public render-data contributor is claimed                                                                                                        | Not declared, deliberately inactive  |
 | `content-widget`        | `Manifest\\Frontend\\ExtensionCookbookContentWidgetContribution`            | Provider registers `WidgetExtensionDefinitionData` through `WidgetExtensionRegistrar`                                                                             | Demonstrated                         |
-| `render-hook`           | `Manifest\\Frontend\\ExtensionCookbookRenderHookContribution`               | Provider calls `FrontendHookRegistrar::contribute()` with a route target and cache-safe declaration                                                               | Demonstrated                         |
+| `render-hook`           | `Manifest\\Frontend\\ExtensionCookbookRenderHookContribution`               | Provider calls `FrontendHookRegistrar::contribute()` with a named target and cache-safe declaration                                                               | Demonstrated                         |
 | `asset`                 | `Manifest\\Frontend\\ExtensionCookbookAssetContribution`                    | Provider registers the typed CSS and JavaScript group in `FrontendResourceRegistry`                                                                               | Demonstrated                         |
 | `migration`             | `Manifest\\Core\\ExtensionCookbookMigrationContribution`                    | Core provider declares the package migration in `configurePackage()`                                                                                              | Demonstrated                         |
 | `scheduled-job`         | `Manifest\\Frontend\\ExtensionCookbookScheduledJobContribution`             | `ExtensionCookbookServiceProvider` schedules `AuditExtensionCookbookHealthJob` daily in console context                                                           | Demonstrated                         |
@@ -48,7 +48,7 @@ column.
 | `content-graph`         | `ContentGraph\\ReferenceEntryContentGraphExtractor`                         | `ExtensionCookbookServiceProvider` registers the extractor with `ContentGraphRegistry`; persisted entry and Page site IDs must match before a relation is emitted | Demonstrated                         |
 | `health-check`          | `Manifest\\Frontend\\ExtensionCookbookHealthContribution`                   | `ExtensionCookbookDoctorCommand` invokes `ExtensionCookbookHealthCheck::runDiagnostics()`                                                                         | Demonstrated                         |
 | `workflow-attention`    | `Manifest\\Admin\\Workflow\\ExtensionCookbookWorkflowAttentionContribution` | Conditional contribution returns an item only when its supported actor/context is present                                                                         | Demonstrated                         |
-| `outbound-event`        | `Manifest\\Core\\ExtensionCookbookOutboundEventContribution`                | Core provider calls `PackageSurfaceRegistrar::outboundEvent()`                                                                                                    | Demonstrated                         |
+| `outbound-event`        | `Manifest\\Core\\ExtensionCookbookOutboundEventContribution`                | Core provider calls `PackageSurfaceRegistrar::outboundEvent()`; `CreateReferenceEntryAction` tells `ReferenceEntrySubscriber`, which publishes the event          | Demonstrated                         |
 | `blueprint-subject`     | `Manifest\\Core\\ExtensionCookbookBlueprintSubjectContribution`             | Core provider calls `PackageSurfaceRegistrar::blueprintSubject()`                                                                                                 | Demonstrated                         |
 
 The package's public widget is `Widget\\ExtensionCookbookWidget`, whose key is
@@ -73,6 +73,10 @@ Choose the provider hook by lifecycle:
 - `bootPackage()` runs on every request and is for package metadata only.
 - `bootInstalledRuntime()` runs once per bootstrap while the package is installed and enabled. It is the default for new packages.
 - `bootInstalledPackage()` is the legacy hook. Do not use it in new packages.
+- `register()` can run before the admin has registered. Do not call `CapellAdmin` there: the site then has two lists of
+  admin screens, and `php artisan route:cache` can lose Pages, Users and Settings. Call it from `bootInstalledRuntime()`,
+  or wait with `callAfterResolving(CapellAdminManager::class, ...)` as `AdminServiceProvider` does. Inside that
+  callback, use the manager it is given, not `CapellAdmin`.
 
 ## Registrar method coverage
 
@@ -111,6 +115,7 @@ the method as a shipped example.
 | `dashboardPage(string $pageClass)`                                                                     | Deliberately inactive |
 | `resource(string $resourceClass, string $group, string $name = 'default')`                             | Demonstrated          |
 | `widget(string $widgetClass)`                                                                          | Deliberately inactive |
+| `builderBlock(string $blockClass)`                                                                     | Deliberately inactive |
 | `filamentDashboardWidget(string $widgetClass, DashboardEnum ...$dashboards)`                           | Demonstrated          |
 | `dashboardPanel(DashboardRegionEnum $region, string $widgetClass, DashboardEnum ...$dashboards)`       | Deliberately inactive |
 | `extensionDashboardFilamentWidget(string $widgetClass)`                                                | Demonstrated          |
@@ -132,6 +137,7 @@ the method as a shipped example.
 | `welcomeTourStep(...)`                                                                                 | Deliberately inactive |
 | `configurator(string $configuratorClass, string $group, string $name)`                                 | Demonstrated          |
 | `schemaExtender(string $extenderClass, string $tag)`                                                   | Demonstrated          |
+| `zone(AdminZoneContribution $contribution)`                                                            | Deliberately inactive |
 | `panelExtender(string $extenderClass)`                                                                 | Deliberately inactive |
 | `userResourceBridge(string $bridgeClass, bool $scoped = true)`                                         | Deliberately inactive |
 | `dashboardSettingsContributor(string $contributorClass)`                                               | Deliberately inactive |

@@ -1,4 +1,5 @@
 <x-filament-panels::page>
+    {{-- A long method name breaks and its badge goes below it, so a card stays as wide as a phone. --}}
     @foreach ($this->coverage() as $group => $entries)
         <x-filament::section
             :heading="__('capell-extension-cookbook::admin.coverage.groups.' . strtolower($group))"
@@ -7,10 +8,15 @@
                 @foreach ($entries as $entry)
                     <div
                         class="rounded-xl border border-gray-200 p-4 dark:border-white/10"
+                        style="min-width: 0"
                     >
-                        <div class="flex items-center justify-between gap-3">
+                        <div
+                            class="flex items-center justify-between gap-3"
+                            style="flex-wrap: wrap"
+                        >
                             <span
                                 class="font-medium"
+                                style="min-width: 0; overflow-wrap: anywhere"
                                 >{{ $entry['type'] }}</span
                             >
                             <x-filament::badge
@@ -39,10 +45,15 @@
                 @foreach ($methods as $method)
                     <div
                         class="rounded-xl border border-gray-200 p-4 dark:border-white/10"
+                        style="min-width: 0"
                     >
-                        <div class="flex items-center justify-between gap-3">
+                        <div
+                            class="flex items-center justify-between gap-3"
+                            style="flex-wrap: wrap"
+                        >
                             <code
                                 class="font-medium"
+                                style="min-width: 0; overflow-wrap: anywhere"
                                 >{{ $method['method'] }}</code
                             >
                             <x-filament::badge

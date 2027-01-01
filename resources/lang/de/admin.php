@@ -14,7 +14,7 @@ return [
     ],
     'settings' => [
         'title' => 'Capell Extension Cookbook',
-        'enabled' => 'Extension Cookbook aktivieren',
+        'enabled' => 'Öffentliche Beispielseite anzeigen',
     ],
     'stats' => [
         'enabled' => 'Aktivierte Beispiele',
@@ -81,7 +81,7 @@ return [
         ],
         'types' => [
             'admin-page' => 'Stellt eine paketeigene Admin-Seite bereit.',
-            'admin-resource' => 'Verwaltet paketeigene Datensätze im Admin-Bereich.',
+            'admin-resource' => 'Verwaltet paketeigene Datensätze in der Verwaltung.',
             'admin-action-extender' => 'Erweitert eine bestehende Admin-Ressourcenseite um eine begrenzte Aktion.',
             'section' => 'Stellt einen paketeigenen Inhaltsabschnitt bereit.',
             'page-type' => 'Registriert einen paketeigenen Seitentyp.',

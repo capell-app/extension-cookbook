@@ -10,7 +10,7 @@ traces every example and lists the registrar methods.
 
 ## Frontend provider
 
-The [manifest](../capell.json) puts this provider in the frontend bucket. The installed-package guard remains inside boot(). It loads routes, views and translations, tags a scoped component contributor, and registers the resource group, widget and render hook when their registrars are bound. Registration alone does not publish assets: the [runtime provider](../src/Providers/ExtensionCookbookServiceProvider.php) declares hasAssets(), and the package ships [CSS](../resources/dist/extension-cookbook.css) and [JavaScript](../resources/dist/extension-cookbook.js) for the declared public paths.
+The [manifest](../capell.json) puts this provider in the frontend bucket. `RegistersInstalledRuntime` calls bootInstalledRuntime() only while the package is installed and enabled, so the method needs no check of its own. It loads routes, views and translations, tags a scoped component contributor, registers the section and page variation, and adds the resource group, widget and render hook as soon as each registrar is resolved. Registration alone does not publish assets: the [runtime provider](../src/Providers/ExtensionCookbookServiceProvider.php) declares hasAssets(), and the package ships [CSS](../resources/dist/extension-cookbook.css) and [JavaScript](../resources/dist/extension-cookbook.js) for the declared public paths.
 
 Source: [`src/Providers/FrontendServiceProvider.php`](../src/Providers/FrontendServiceProvider.php).
 
@@ -21,44 +21,79 @@ declare(strict_types=1);
 
 namespace Capell\ExtensionCookbook\Providers;
 
+use Capell\Core\Contracts\Extensions\RecordsExtensionContributionReceipt;
+use Capell\Core\Data\PageVariationData;
+use Capell\Core\Data\Rendering\Assets\FrontendResourceData;
+use Capell\Core\Enums\ExtensionContributionType;
 use Capell\Core\Enums\PresentationLoadingStrategy;
 use Capell\Core\Facades\CapellCore;
+use Capell\Core\Support\Packages\RegistersInstalledRuntime;
+use Capell\ExtensionCookbook\Bridges\ExtensionCookbookSectionDefinitionProvider;
+use Capell\ExtensionCookbook\Models\ReferenceGuide;
 use Capell\ExtensionCookbook\Support\Frontend\ExtensionCookbookFrontendComponentContributor;
 use Capell\ExtensionCookbook\Support\Frontend\ExtensionCookbookRenderHook;
 use Capell\ExtensionCookbook\Widget\ExtensionCookbookWidget;
 use Capell\ExtensionCookbook\Widget\ExtensionCookbookWidgetInputData;
 use Capell\ExtensionCookbook\Widget\ExtensionCookbookWidgetRenderData;
 use Capell\Frontend\Contracts\FrontendComponentContributor;
-use Capell\Core\Data\Rendering\Assets\FrontendResourceData;
 use Capell\Frontend\Data\Assets\FrontendResourceGroupData;
 use Capell\Frontend\Data\Assets\PublicResourceSourceData;
+use Capell\Frontend\Enums\FrontendComponentTarget;
 use Capell\Frontend\Enums\RenderHookLocation;
 use Capell\Frontend\Support\Assets\FrontendResourceRegistry;
 use Capell\Frontend\Support\Render\FrontendHookRegistrar;
+use Capell\Frontend\Support\Routing\ReservedFrontendPathRegistry;
 use Capell\LayoutBuilder\Data\WidgetExtensions\WidgetExtensionDefinitionData;
 use Capell\LayoutBuilder\Support\WidgetExtensions\WidgetExtensionRegistrar;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Override;
 
 final class FrontendServiceProvider extends ServiceProvider
 {
-    public function boot(): void
-    {
-        if (! CapellCore::isPackageInstalled(ExtensionCookbookServiceProvider::$packageName)) {
-            return;
-        }
+    use RegistersInstalledRuntime;
 
+    public const string PAGE_VARIATION = 'reference-guide';
+
+    #[Override]
+    public function register(): void
+    {
+        $this->registerInstalledRuntime(ExtensionCookbookServiceProvider::$packageName, 'frontend');
+    }
+
+    protected function bootInstalledRuntime(): void
+    {
         $base = dirname(__DIR__, 2);
         $this->loadRoutesFrom($base . '/routes/web.php');
+        $this->app->make(ReservedFrontendPathRegistry::class)->reserveExact('extension-cookbook');
         $this->loadViewsFrom($base . '/resources/views', 'capell-extension-cookbook');
         $this->loadTranslationsFrom($base . '/resources/lang', 'capell-extension-cookbook');
         Blade::anonymousComponentNamespace('Capell\\ExtensionCookbook\\View\\Components', 'extension-cookbook');
 
         $this->app->scoped(ExtensionCookbookFrontendComponentContributor::class);
         $this->app->tag(ExtensionCookbookFrontendComponentContributor::class, FrontendComponentContributor::TAG);
+        // Activate only our aliases so late installation preserves other packages' overrides.
+        $contributor = $this->app->make(ExtensionCookbookFrontendComponentContributor::class);
+        foreach ($contributor->components() as $component) {
+            if ($component->target !== FrontendComponentTarget::Blade) {
+                continue;
+            }
 
-        if ($this->app->bound(FrontendResourceRegistry::class)) {
-            $this->app->make(FrontendResourceRegistry::class)->register(new FrontendResourceGroupData(
+            Blade::component($component->component, $component->name);
+            $this->app->make(RecordsExtensionContributionReceipt::class)->recordContributionFromSource(
+                ExtensionContributionType::FrontendComponent,
+                $component->name,
+                $component->component,
+                $contributor::class,
+                'frontend',
+            );
+        }
+
+        $this->registerSectionRecipe();
+        $this->registerPageVariationRecipe();
+
+        $this->callAfterResolving(FrontendResourceRegistry::class, static function (FrontendResourceRegistry $registry): void {
+            $registry->register(new FrontendResourceGroupData(
                 key: 'capell-app.extension-cookbook',
                 label: 'Capell Extension Cookbook',
                 package: ExtensionCookbookServiceProvider::$packageName,
@@ -77,10 +112,11 @@ final class FrontendServiceProvider extends ServiceProvider
                     ),
                 ],
             ));
-        }
+        });
+        $this->app->make(FrontendResourceRegistry::class);
 
-        if ($this->app->bound(WidgetExtensionRegistrar::class)) {
-            $this->app->make(WidgetExtensionRegistrar::class)->register(new WidgetExtensionDefinitionData(
+        $this->callAfterResolving(WidgetExtensionRegistrar::class, static function (WidgetExtensionRegistrar $registrar): void {
+            $registrar->register(new WidgetExtensionDefinitionData(
                 key: 'capell-app.extension-cookbook',
                 packageName: ExtensionCookbookServiceProvider::$packageName,
                 stateVersion: 1,
@@ -92,18 +128,48 @@ final class FrontendServiceProvider extends ServiceProvider
                 resourceGroups: ['capell-app.extension-cookbook'],
                 defaultResourceLoadingStrategy: PresentationLoadingStrategy::Visible,
             ));
-        }
+        });
+        $this->app->make(WidgetExtensionRegistrar::class);
 
-        if ($this->app->bound(FrontendHookRegistrar::class)) {
-            $this->app->make(FrontendHookRegistrar::class)->contribute(
+        $this->callAfterResolving(FrontendHookRegistrar::class, static function (FrontendHookRegistrar $registrar): void {
+            $registrar->contribute(
                 location: RenderHookLocation::BodyEnd,
                 extension: new ExtensionCookbookRenderHook,
                 owner: ExtensionCookbookServiceProvider::$packageName,
                 key: 'extension-cookbook.route-note',
-                target: 'extension-cookbook',
+                target: ExtensionCookbookRenderHook::TARGET,
                 cacheSafe: true,
             );
-        }
+        });
+        $this->app->make(FrontendHookRegistrar::class);
+    }
+
+    private function registerSectionRecipe(): void
+    {
+        $this->app->scoped(ExtensionCookbookSectionDefinitionProvider::class);
+        $this->app->tag(ExtensionCookbookSectionDefinitionProvider::class, ExtensionCookbookSectionDefinitionProvider::TAG);
+        $this->app->make(RecordsExtensionContributionReceipt::class)->recordContributionFromSource(
+            ExtensionContributionType::Section,
+            ExtensionCookbookSectionDefinitionProvider::KEY,
+            ExtensionCookbookSectionDefinitionProvider::class,
+            ExtensionCookbookSectionDefinitionProvider::class,
+            'frontend',
+        );
+    }
+
+    private function registerPageVariationRecipe(): void
+    {
+        CapellCore::registerPageVariation(new PageVariationData(
+            name: self::PAGE_VARIATION,
+            model: ReferenceGuide::class,
+        ));
+        $this->app->make(RecordsExtensionContributionReceipt::class)->recordContributionFromSource(
+            ExtensionContributionType::PageVariation,
+            self::PAGE_VARIATION,
+            ReferenceGuide::class,
+            self::class,
+            'frontend',
+        );
     }
 }
 ```
@@ -242,7 +308,7 @@ final class ExtensionCookbookFrontendComponentContributor implements FrontendCom
 
 ## Render hook
 
-The provider's contribute() call registers this extension at BodyEnd with owner `capell-app/extension-cookbook`, key `extension-cookbook.route-note`, target `extension-cookbook` and cacheSafe: true. That cache declaration fits this escaped, non-personalised note; it is not suitable for user-specific content. Never query from a hook inside guarded public rendering.
+The provider's contribute() call registers this extension at BodyEnd with owner `capell-app/extension-cookbook`, key `extension-cookbook.route-note`, target `extension-cookbook` and cacheSafe: true. That cache declaration fits this escaped, non-personalised note; it is not suitable for user-specific content. Core's page layout asks for this location without naming a target, so this hook prints nothing on ordinary pages. The [example page](../src/Http/Controllers/ExtensionCookbookController.php) asks for it by name, so you can see it at `/extension-cookbook`. Leave `target` out in your own package to print on every public page. Never query from a hook inside guarded public rendering.
 
 The [frontend tests](../tests/Feature/Frontend/ExtensionCookbookFrontendTest.php) exercise the hydrated view, hook, component declaration and real package route. These are source references, not evidence that this documentation edit reran the tests.
 
@@ -260,6 +326,9 @@ use Capell\Core\Data\Rendering\RenderHookContext;
 
 final class ExtensionCookbookRenderHook implements RenderHookExtensionInterface
 {
+    /** The example page asks for its hooks with this name. */
+    public const string TARGET = 'extension-cookbook';
+
     public function render(RenderHookContext $context): string
     {
         return '<p>' . e(__('capell-extension-cookbook::frontend.route_note')) . '</p>';
@@ -300,11 +369,11 @@ final class ExtensionCookbookHealthCheck implements ChecksExtensionHealth
         $available = Schema::hasTable($table);
 
         return collect([new DoctorCheckResultData(
-            id: 'legacy.capell.extension.cookbook.storage',
             label: 'Extension Cookbook: database table present',
             passed: $available,
             message: $available ? 'Extension Cookbook storage is available.' : 'Extension Cookbook storage table is missing.',
             remediation: $available ? null : 'Run the Capell Extension Cookbook migrations.',
+            id: 'legacy.capell.extension.cookbook.storage',
         )]);
     }
 
@@ -464,27 +533,35 @@ final class ReferenceEntryContentGraphExtractor implements ContentGraphExtractor
 ## Runtime registration for the job and extractor
 
 The installed [runtime provider](../src/Providers/ExtensionCookbookServiceProvider.php)
-owns the remaining wiring. These are exact excerpts from bootInstalledPackage(),
+owns the remaining wiring. This is an excerpt from bootInstalledRuntime(),
 not a standalone provider. The enclosing class imports
 `Illuminate\Console\Scheduling\Schedule`,
+`Capell\Core\Actions\Install\RegisterCommandsInCurrentProcessAction`,
 `Capell\ExtensionCookbook\Console\Commands\ExtensionCookbookDoctorCommand`,
 `Capell\ExtensionCookbook\Jobs\AuditExtensionCookbookHealthJob`,
 `Capell\Core\Support\ContentGraph\ContentGraphRegistry` and
 `Capell\ExtensionCookbook\ContentGraph\ReferenceEntryContentGraphExtractor`.
 
+Excerpt: [`src/Providers/ExtensionCookbookServiceProvider.php`](../src/Providers/ExtensionCookbookServiceProvider.php).
+
 ```php
 if ($this->app->runningInConsole()) {
     $this->commands([ExtensionCookbookDoctorCommand::class]);
-    $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+    if ($this->app->isBooted()) {
+        RegisterCommandsInCurrentProcessAction::run([ExtensionCookbookDoctorCommand::class]);
+    }
+
+    $this->registerSchedule(static function (Schedule $schedule): void {
         $schedule->job(new AuditExtensionCookbookHealthJob)
             ->daily()
             ->withoutOverlapping();
     });
 }
 
-if ($this->app->bound(ContentGraphRegistry::class)) {
-    $this->app->make(ContentGraphRegistry::class)->register(ReferenceEntryContentGraphExtractor::class);
-}
+$this->callAfterResolving(ContentGraphRegistry::class, static function (ContentGraphRegistry $registry): void {
+    $registry->register(ReferenceEntryContentGraphExtractor::class);
+});
+$this->app->make(ContentGraphRegistry::class);
 ```
 
 The host scheduler must run; an asynchronous queue connection also needs its
@@ -591,15 +668,15 @@ UninstallExtensionCookbookPackageAction::run($package);
 `Capell\ContentSections\Contracts\SectionDefinitionProvider` and returns one
 `SectionDefinitionData` pointing at `ExtensionCookbookSectionConfigurator` and
 the `capell-extension-cookbook::section.reference-note` Blade component.
-Content Sections is optional, so `FrontendServiceProvider` tags the provider
-with `SectionDefinitionProvider::TAG` only when Content Sections is available, and the
-package `composer.json` lists `capell-app/layout-builder` under `suggest`.
+Content Sections is part of Layout Builder, which the package `composer.json`
+requires, so `FrontendServiceProvider` tags the provider without a check.
 The registration runs only while the cookbook is installed and enabled.
 
+Excerpt: [`src/Providers/FrontendServiceProvider.php`](../src/Providers/FrontendServiceProvider.php).
+
 ```php
-if (CapellCore::isPackageAvailable('capell-app/layout-builder')) {
-    $this->app->tag(ExtensionCookbookSectionDefinitionProvider::class, ExtensionCookbookSectionDefinitionProvider::TAG);
-}
+$this->app->scoped(ExtensionCookbookSectionDefinitionProvider::class);
+$this->app->tag(ExtensionCookbookSectionDefinitionProvider::class, ExtensionCookbookSectionDefinitionProvider::TAG);
 ```
 
 ## Page variation
@@ -609,17 +686,19 @@ if (CapellCore::isPackageAvailable('capell-app/layout-builder')) {
 adds `ReferenceGuide`, a small `Pageable` model with translations, and
 registers it while the cookbook is installed and enabled.
 
+Excerpt: [`src/Providers/FrontendServiceProvider.php`](../src/Providers/FrontendServiceProvider.php).
+
 ```php
 CapellCore::registerPageVariation(new PageVariationData(
-    name: 'reference-guide',
+    name: self::PAGE_VARIATION,
     model: ReferenceGuide::class,
 ));
 ```
 
 ## Deliberately inactive surfaces
 
-Manifest marker classes remain for all 27 current contribution types so the
-manifest is auditable. Types without a corresponding public runtime registrar
+Manifest marker classes remain for every contribution type the manifest declares,
+so the manifest is auditable. Types without a corresponding public runtime registrar
 in this package are explicitly inactive in the overview: agent capabilities.
 Workflow attention is a conditional
 contribution that emits an item only with its supported actor and context.

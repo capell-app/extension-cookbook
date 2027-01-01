@@ -10,6 +10,6 @@ site if you do not use its example content or widgets.
 
 ## Where it shows up
 
-Under **System**, you may see **Capell Extension Cookbook** and **Reference entries**.
+Under **Developer**, you may see **Capell Extension Cookbook** and **Reference entries**.
 It also adds example dashboard cards and a **Capell Extension Cookbook widget**
 in Layout Builder. These examples can be left unused.
